@@ -28,18 +28,32 @@ ON CONFLICT (name) DO NOTHING;
 -- Seed Cities
 INSERT INTO public.cities (id, state_id, name, state_code) VALUES
 ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'San Francisco', 'CA'),
-('30000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', 'Los Angeles', 'CA'),
+('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'Los Angeles', 'CA'),
 ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000002', 'New York City', 'NY'),
 ('30000000-0000-0000-0000-000000000004', '20000000-0000-0000-0000-000000000003', 'Austin', 'TX')
 ON CONFLICT (state_id, name) DO NOTHING;
 
--- Seed Default System Settings
+-- Seed Default System Settings (public.settings & public.system_settings)
 INSERT INTO public.settings (key, value, description) VALUES
-('app_info', '{"name": "Trash2Treasure Super Admin", "logo": "/logo.svg", "maintenance_mode": false}'::jsonb, 'General application information and flags'),
+('app_info', '{"name": "Trash2Treasure Ecosystem", "logo": "/logo.svg", "maintenance_mode": false}'::jsonb, 'General application information and flags'),
 ('reward_config', '{"base_points_multiplier": 1.0, "referral_points": 100, "min_redeem_points": 500}'::jsonb, 'Platform reward calculations and thresholds'),
 ('waste_limits', '{"max_upload_kg_per_day": 500, "auto_verify_under_kg": 5}'::jsonb, 'Waste collection verification limits'),
 ('security_policy', '{"enable_2fa_enforcement": false, "session_timeout_minutes": 120, "max_failed_logins": 5}'::jsonb, 'Platform security and authentication policy')
 ON CONFLICT (key) DO NOTHING;
+
+INSERT INTO public.system_settings (key, value, description) VALUES
+('app_info', '{"name": "Trash2Treasure Ecosystem", "logo": "/logo.svg", "maintenance_mode": false}'::jsonb, 'General application information and flags'),
+('reward_config', '{"base_points_multiplier": 1.0, "referral_points": 100, "min_redeem_points": 500}'::jsonb, 'Platform reward calculations and thresholds'),
+('waste_limits', '{"max_upload_kg_per_day": 500, "auto_verify_under_kg": 5}'::jsonb, 'Waste collection verification limits'),
+('security_policy', '{"enable_2fa_enforcement": false, "session_timeout_minutes": 120, "max_failed_logins": 5}'::jsonb, 'Platform security and authentication policy')
+ON CONFLICT (key) DO NOTHING;
+
+-- Seed Default Feature Flags
+INSERT INTO public.feature_flags (flag_key, name, description, is_enabled) VALUES
+('ai_waste_verification', 'AI Waste Verification', 'Automatically process and verify waste images using vision models', true),
+('instant_payouts', 'Instant Business Payouts', 'Enable immediate electronic wallet transfers on verification', true),
+('mfa_enforcement', 'Enforce Admin MFA', 'Require two-factor authentication for admin and super admin logins', false)
+ON CONFLICT (flag_key) DO NOTHING;
 
 -- Seed Permissions Matrix Items
 INSERT INTO public.permissions (feature, action, description) VALUES
