@@ -34,7 +34,7 @@ export function SecurityManagement() {
             <div className="font-mono text-[11px] text-zinc-500 space-y-1">
               <p>IP Address: 127.0.0.1 (Localhost)</p>
               <p>User Agent: Next.js 15 App Router Environment</p>
-              <p>Auth Policy: Supabase JWT + RLS Enforced</p>
+              <p>Auth Policy: Enterprise JWT & Role-Based Access Control</p>
             </div>
           </CardContent>
         </Card>
@@ -50,7 +50,7 @@ export function SecurityManagement() {
               <Badge variant="outline" className="text-[10px]">TOTP Supported</Badge>
             </div>
             <p className="text-zinc-500">
-              Authenticator app TOTP MFA can be configured in Supabase Auth policies for high-security actions.
+              Authenticator app TOTP MFA can be configured in system security settings for high-security actions.
             </p>
           </CardContent>
         </Card>

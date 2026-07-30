@@ -87,9 +87,9 @@ export function SystemSettings() {
               <Input type="number" value={maxUploadKg} onChange={(e) => setMaxUploadKg(Number(e.target.value))} />
             </div>
             <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
-              <span className="font-semibold text-zinc-900 dark:text-zinc-100 block">Supabase Connection State</span>
+              <span className="font-semibold text-zinc-900 dark:text-zinc-100 block">Database Connection State</span>
               <div className="flex items-center gap-2">
-                <Badge variant="active" className="text-[10px]">Connected & RLS Enforced</Badge>
+                <Badge variant="active" className="text-[10px]">Connected & Role-Protected</Badge>
                 <span className="font-mono text-[10px] text-zinc-400">Database Schema v1.0.0</span>
               </div>
             </div>

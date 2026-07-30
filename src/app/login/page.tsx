@@ -141,7 +141,7 @@ export default function LoginPage() {
 
         {/* Footer info */}
         <p className="text-center text-[11px] text-zinc-500 font-mono">
-          Protected by Supabase Auth & RLS Policy Enforcement
+          Protected by Enterprise Authentication & Role-Based Access Control
         </p>
       </div>
     </div>
