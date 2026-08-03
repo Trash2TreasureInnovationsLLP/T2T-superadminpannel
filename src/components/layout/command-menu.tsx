@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Command } from "lucide-react";
-import { navItems } from "./sidebar";
+import { Search } from "lucide-react";
+import { navGroups } from "./sidebar";
 import {
   Dialog,
   DialogContent,
@@ -13,6 +13,8 @@ export function CommandMenu() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
+
+  const allNavItems = navGroups.flatMap((group) => group.items);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -25,7 +27,7 @@ export function CommandMenu() {
     return () => document.removeEventListener("keydown", down);
   }, []);
 
-  const filteredItems = navItems.filter((item) =>
+  const filteredItems = allNavItems.filter((item) =>
     item.title.toLowerCase().includes(query.toLowerCase())
   );
 
