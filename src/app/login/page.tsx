@@ -2,7 +2,8 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Recycle, ArrowRight, AlertCircle, Lock, Mail } from "lucide-react";
+import Link from "next/link";
+import { Recycle, ArrowRight, AlertCircle, Lock, Mail, Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,23 +81,39 @@ function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="pl-9 bg-zinc-950 border-zinc-800 text-white placeholder:text-zinc-600 focus-visible:ring-zinc-400"
+            className="pl-9 bg-zinc-950 border-zinc-800 text-white placeholder:text-zinc-600 focus-visible:ring-zinc-400 text-xs"
           />
         </div>
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs font-medium text-zinc-300">Password</label>
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-medium text-zinc-300">Password</label>
+          <Link
+            href="/forgot-password"
+            className="text-[11px] text-zinc-400 hover:text-white transition-colors underline-offset-4 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <div className="relative">
           <Lock className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
           <Input
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder="••••••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="pl-9 bg-zinc-950 border-zinc-800 text-white placeholder:text-zinc-600 focus-visible:ring-zinc-400"
+            className="pl-9 pr-10 bg-zinc-950 border-zinc-800 text-white placeholder:text-zinc-600 focus-visible:ring-zinc-400 text-xs"
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-2.5 text-zinc-400 hover:text-zinc-200 transition-colors focus:outline-none"
+            title={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
         </div>
       </div>
 
