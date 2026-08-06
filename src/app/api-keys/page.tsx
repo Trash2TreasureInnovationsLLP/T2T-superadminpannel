@@ -1,4 +1,5 @@
 import { ApiKeysManagement } from "@/features/api-keys/components/api-keys-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "API Keys | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function ApiKeysPage() {
-  return <ApiKeysManagement />;
+  return (
+    <DashboardLayout>
+      <ApiKeysManagement />
+    </DashboardLayout>
+  );
 }

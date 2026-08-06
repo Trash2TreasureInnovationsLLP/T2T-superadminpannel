@@ -1,4 +1,5 @@
 import { PlansManagement } from "@/features/plans/components/plans-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "SaaS Plans | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function PlansPage() {
-  return <PlansManagement />;
+  return (
+    <DashboardLayout>
+      <PlansManagement />
+    </DashboardLayout>
+  );
 }

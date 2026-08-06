@@ -1,4 +1,5 @@
 import { OrganizationsManagement } from "@/features/organizations/components/organizations-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Organizations | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function OrganizationsPage() {
-  return <OrganizationsManagement />;
+  return (
+    <DashboardLayout>
+      <OrganizationsManagement />
+    </DashboardLayout>
+  );
 }

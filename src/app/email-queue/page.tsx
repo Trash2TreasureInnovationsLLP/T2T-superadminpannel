@@ -1,4 +1,5 @@
 import { EmailQueueManagement } from "@/features/email-queue/components/email-queue-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Email Queue | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function EmailQueuePage() {
-  return <EmailQueueManagement />;
+  return (
+    <DashboardLayout>
+      <EmailQueueManagement />
+    </DashboardLayout>
+  );
 }

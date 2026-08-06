@@ -1,4 +1,5 @@
 import { IntegrationsManagement } from "@/features/integrations/components/integrations-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Integrations | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function IntegrationsPage() {
-  return <IntegrationsManagement />;
+  return (
+    <DashboardLayout>
+      <IntegrationsManagement />
+    </DashboardLayout>
+  );
 }

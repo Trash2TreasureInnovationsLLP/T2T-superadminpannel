@@ -1,4 +1,5 @@
 import { RevenueManagement } from "@/features/revenue/components/revenue-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Platform Revenue | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function RevenuePage() {
-  return <RevenueManagement />;
+  return (
+    <DashboardLayout>
+      <RevenueManagement />
+    </DashboardLayout>
+  );
 }

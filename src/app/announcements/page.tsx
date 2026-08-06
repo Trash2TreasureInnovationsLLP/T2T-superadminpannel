@@ -1,4 +1,5 @@
 import { AnnouncementsManagement } from "@/features/announcements/components/announcements-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Announcements | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function AnnouncementsPage() {
-  return <AnnouncementsManagement />;
+  return (
+    <DashboardLayout>
+      <AnnouncementsManagement />
+    </DashboardLayout>
+  );
 }

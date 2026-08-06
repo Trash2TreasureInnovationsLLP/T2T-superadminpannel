@@ -1,4 +1,5 @@
 import { SystemHealthView } from "@/features/system-health/components/system-health-view";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "System Health | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function SystemHealthPage() {
-  return <SystemHealthView />;
+  return (
+    <DashboardLayout>
+      <SystemHealthView />
+    </DashboardLayout>
+  );
 }

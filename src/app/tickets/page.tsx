@@ -1,4 +1,5 @@
 import { SupportTicketsManagement } from "@/features/support-tickets/components/tickets-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Support Tickets | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function SupportTicketsPage() {
-  return <SupportTicketsManagement />;
+  return (
+    <DashboardLayout>
+      <SupportTicketsManagement />
+    </DashboardLayout>
+  );
 }

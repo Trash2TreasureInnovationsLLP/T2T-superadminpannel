@@ -1,4 +1,5 @@
 import { FeatureFlagsManagement } from "@/features/feature-flags/components/feature-flags-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Feature Flags | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function FeatureFlagsPage() {
-  return <FeatureFlagsManagement />;
+  return (
+    <DashboardLayout>
+      <FeatureFlagsManagement />
+    </DashboardLayout>
+  );
 }

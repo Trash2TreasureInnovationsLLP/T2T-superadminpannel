@@ -1,4 +1,5 @@
 import { StatesManagement } from "@/features/states/components/states-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "States Coverage | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function StatesPage() {
-  return <StatesManagement />;
+  return (
+    <DashboardLayout>
+      <StatesManagement />
+    </DashboardLayout>
+  );
 }

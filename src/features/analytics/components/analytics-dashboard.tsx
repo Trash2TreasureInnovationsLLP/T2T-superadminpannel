@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, TrendingUp, Recycle, Users, Building2, MapPin, Award, Trophy, Scale } from "lucide-react";
+import { BarChart3, TrendingUp, Recycle, Users, Building2, MapPin, Award, Trophy, Scale, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   BarChart,
   Bar,
@@ -55,7 +56,7 @@ const CustomChartTooltip = ({ active, payload }: any) => {
 };
 
 export function AnalyticsDashboard() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["analytics-full-data"],
     queryFn: async () => {
       const supabase = createClient();
@@ -117,6 +118,20 @@ export function AnalyticsDashboard() {
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Deep-dive environmental impact charts, category tonnage distribution, partner benchmarks, and recycler analytics.
           </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={async () => {
+              await refetch();
+            }}
+            disabled={isFetching}
+            size="sm"
+            variant="outline"
+            className="gap-1.5 text-xs border-zinc-200 dark:border-zinc-800"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
+            {isFetching ? "Syncing..." : "Refresh Analytics"}
+          </Button>
         </div>
       </div>
 

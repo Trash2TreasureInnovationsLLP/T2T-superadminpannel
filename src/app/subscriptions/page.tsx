@@ -1,4 +1,5 @@
 import { SubscriptionsManagement } from "@/features/subscriptions/components/subscriptions-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Subscriptions | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function SubscriptionsPage() {
-  return <SubscriptionsManagement />;
+  return (
+    <DashboardLayout>
+      <SubscriptionsManagement />
+    </DashboardLayout>
+  );
 }

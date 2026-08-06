@@ -1,4 +1,5 @@
 import { StorageManagement } from "@/features/storage/components/storage-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Storage Metrics | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function StoragePage() {
-  return <StorageManagement />;
+  return (
+    <DashboardLayout>
+      <StorageManagement />
+    </DashboardLayout>
+  );
 }

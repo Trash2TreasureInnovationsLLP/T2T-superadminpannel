@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -36,11 +37,11 @@ import {
   Key,
   Layers,
   HeartPulse,
-  Award,
 } from "lucide-react";
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAdminUser } from "@/components/providers/user-provider";
 
 export interface NavGroup {
   groupName: string;
@@ -123,6 +124,7 @@ export function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+  const { email, fullName, initials, avatarUrl, role } = useAdminUser();
 
   const handleLogout = async () => {
     const supabase = createClient();
@@ -133,7 +135,7 @@ export function Sidebar({ className }: { className?: string }) {
   return (
     <aside
       className={cn(
-        "relative flex flex-col border-r border-zinc-200 bg-white transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-950",
+        "relative flex flex-col border-r border-zinc-200 bg-white transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-950 shrink-0 z-30",
         collapsed ? "w-16" : "w-64",
         className
       )}
@@ -187,7 +189,7 @@ export function Sidebar({ className }: { className?: string }) {
                     className={cn(
                       "flex items-center gap-3 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                       isActive
-                        ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900"
+                        ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900 font-semibold"
                         : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100",
                       collapsed && "justify-center px-2"
                     )}
@@ -202,13 +204,41 @@ export function Sidebar({ className }: { className?: string }) {
         ))}
       </div>
 
-      {/* Footer / Logout */}
-      <div className="border-t border-zinc-200 p-2 dark:border-zinc-800 shrink-0">
+      {/* Admin User Profile Card & Footer / Logout */}
+      <div className="border-t border-zinc-200 p-2 dark:border-zinc-800 shrink-0 space-y-1 bg-zinc-50/50 dark:bg-zinc-900/40">
+        <Link
+          href="/profile"
+          title={collapsed ? `${fullName} (${email})` : undefined}
+          className={cn(
+            "flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-zinc-200/60 dark:hover:bg-zinc-800/80 group",
+            collapsed && "justify-center"
+          )}
+        >
+          <Avatar className="h-8 w-8 shrink-0 border border-zinc-200 dark:border-zinc-800">
+            <AvatarImage src={avatarUrl || ""} alt={fullName} />
+            <AvatarFallback className="bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-bold">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          {!collapsed && (
+            <div className="flex flex-col min-w-0 flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate group-hover:text-emerald-500 transition-colors">
+                  {fullName}
+                </span>
+              </div>
+              <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                {email}
+              </span>
+            </div>
+          )}
+        </Link>
+
         <button
           onClick={handleLogout}
           title={collapsed ? "Logout" : undefined}
           className={cn(
-            "flex w-full items-center gap-3 rounded-md px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 transition-colors",
+            "flex w-full items-center gap-3 rounded-md px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 transition-colors",
             collapsed && "justify-center px-2"
           )}
         >

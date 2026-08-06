@@ -1,4 +1,5 @@
 import { CollectorsManagement } from "@/features/collectors/components/collectors-management";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
 
 export const metadata = {
   title: "Collectors | Super Admin",
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function CollectorsPage() {
-  return <CollectorsManagement />;
+  return (
+    <DashboardLayout>
+      <CollectorsManagement />
+    </DashboardLayout>
+  );
 }
