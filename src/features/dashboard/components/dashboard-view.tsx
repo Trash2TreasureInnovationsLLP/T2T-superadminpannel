@@ -475,6 +475,53 @@ export function DashboardView() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Recent Users Section - FULL WIDTH */}
+      <Card className="border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 shadow-sm mt-6">
+        <CardHeader className="pb-2 flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+              <Users className="h-4 w-4 text-indigo-500" />
+              Recent Users
+              <Badge variant="secondary" className="ml-2 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-mono text-xs hover:bg-indigo-200 dark:hover:bg-indigo-800/50">
+                {formatNumber(stats?.totalUsers || 0)} Total
+              </Badge>
+            </CardTitle>
+            <CardDescription className="text-xs">Newest platform registrations and active users</CardDescription>
+          </div>
+          <Button variant="outline" size="sm" className="h-7 text-[10px]" asChild>
+            <a href="/users">View All Users</a>
+          </Button>
+        </CardHeader>
+        <CardContent className="pt-2">
+          {stats?.recentProfiles && stats.recentProfiles.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+              {stats.recentProfiles.map((profile: any) => (
+                <div key={profile.id} className="flex flex-col gap-2 p-3 rounded-xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/50 hover:border-indigo-500/30 transition-colors">
+                  <div className="flex justify-between items-start">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold text-xs shrink-0">
+                      {profile.full_name?.substring(0, 2).toUpperCase() || "U"}
+                    </div>
+                    <Badge variant="outline" className="capitalize text-[9px] font-mono border-zinc-200 dark:border-zinc-800">
+                      {profile.role}
+                    </Badge>
+                  </div>
+                  <div>
+                    <a href={`/users/${profile.id}`} className="font-semibold text-sm text-zinc-900 dark:text-zinc-50 hover:text-indigo-500 transition-colors block truncate">
+                      {profile.full_name || "Unknown"}
+                    </a>
+                    <p className="text-[11px] text-zinc-500 font-mono truncate">{profile.email}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-xs text-zinc-500 text-center py-6 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl">
+              No recent users found.
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

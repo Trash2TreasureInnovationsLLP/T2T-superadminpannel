@@ -41,8 +41,9 @@ export function UserManagement() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editRoleModalOpen, setEditRoleModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedRole, setSelectedRole] = useState("user");
 
   // Form State
   const [formData, setFormData] = useState({
@@ -142,6 +143,30 @@ export function UserManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users-list"] });
+    },
+  });
+
+  // Update User Role Mutation
+  const updateRoleMutation = useMutation({
+    mutationFn: async ({ id, role }: { id: string; role: string }) => {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("profiles")
+        .update({ role: role as any, updated_at: new Date().toISOString() })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      await logAudit({
+        action: "UPDATE_USER_ROLE",
+        target_entity: "profiles",
+        target_id: id,
+        payload: { role },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users-list"] });
+      setEditRoleModalOpen(false);
     },
   });
 
@@ -336,6 +361,14 @@ export function UserManagement() {
                             <UserCheck className="mr-2 h-3.5 w-3.5 text-amber-500" />
                             Login As User
                           </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => {
+                            setSelectedUser(u);
+                            setSelectedRole(u.role);
+                            setEditRoleModalOpen(true);
+                          }}>
+                            <Shield className="mr-2 h-3.5 w-3.5 text-blue-500" />
+                            Edit Role
+                          </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           {u.status === "active" ? (
                             <DropdownMenuItem onClick={() => updateStatusMutation.mutate({ id: u.id, status: "suspended" })}>
@@ -451,6 +484,53 @@ export function UserManagement() {
             </Button>
             <Button size="sm" onClick={() => createMutation.mutate()} disabled={createMutation.isPending}>
               {createMutation.isPending ? "Creating..." : "Save Profile"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Role Dialog Modal */}
+      <Dialog open={editRoleModalOpen} onOpenChange={setEditRoleModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit User Role</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2 text-xs">
+            {selectedUser && (
+              <div className="mb-4">
+                <p className="font-semibold text-zinc-900 dark:text-zinc-50">{selectedUser.full_name}</p>
+                <p className="text-zinc-500">{selectedUser.email}</p>
+              </div>
+            )}
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">System Role</label>
+              <Select value={selectedRole} onValueChange={setSelectedRole}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="user">User (Recycler)</SelectItem>
+                  <SelectItem value="business_admin">Business Admin</SelectItem>
+                  <SelectItem value="regional_admin">Regional Admin</SelectItem>
+                  <SelectItem value="super_admin">Super Admin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setEditRoleModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              size="sm" 
+              onClick={() => {
+                if (selectedUser) {
+                  updateRoleMutation.mutate({ id: selectedUser.id, role: selectedRole });
+                }
+              }} 
+              disabled={updateRoleMutation.isPending}
+            >
+              {updateRoleMutation.isPending ? "Saving..." : "Save Role"}
             </Button>
           </DialogFooter>
         </DialogContent>
