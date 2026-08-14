@@ -36,8 +36,20 @@ export function BusinessManagement() {
   const [activeTab, setActiveTab] = useState("all");
   const [page, setPage] = useState(1);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
+  const [editBusinessModalOpen, setEditBusinessModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [editBusinessData, setEditBusinessData] = useState({
+    id: "",
+    profile_id: "",
+    company_name: "",
+    registration_number: "",
+    tax_id: "",
+    address: "",
+    verification_status: "approved",
+    status: "active",
+    role: "business",
+  });
 
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -129,6 +141,52 @@ export function BusinessManagement() {
       setRejectDialogOpen(false);
       setSelectedBusiness(null);
       setRejectionReason("");
+    },
+  });
+
+  // Update Business Details Mutation
+  const updateBusinessMutation = useMutation({
+    mutationFn: async () => {
+      if (!editBusinessData.id) return;
+      const supabase = createClient();
+
+      const { error: bErr } = await supabase
+        .from("businesses")
+        .update({
+          company_name: editBusinessData.company_name,
+          registration_number: editBusinessData.registration_number,
+          tax_id: editBusinessData.tax_id,
+          address: editBusinessData.address,
+          verification_status: editBusinessData.verification_status as any,
+          status: editBusinessData.status as any,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", editBusinessData.id);
+
+      if (bErr) throw bErr;
+
+      if (editBusinessData.profile_id) {
+        const { error: pErr } = await supabase
+          .from("profiles")
+          .update({
+            role: editBusinessData.role as any,
+            status: editBusinessData.status as any,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", editBusinessData.profile_id);
+        if (pErr) throw pErr;
+      }
+
+      await logAudit({
+        action: "UPDATE_BUSINESS_DETAILS",
+        target_entity: "businesses",
+        target_id: editBusinessData.id,
+        payload: editBusinessData,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["businesses-list"] });
+      setEditBusinessModalOpen(false);
     },
   });
 
@@ -234,8 +292,26 @@ export function BusinessManagement() {
                             <MoreVertical className="h-4 w-4 text-zinc-500" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuContent align="end" className="w-48">
                           <DropdownMenuLabel>Business Actions</DropdownMenuLabel>
+                          <DropdownMenuItem onClick={() => {
+                            setSelectedBusiness(b);
+                            setEditBusinessData({
+                              id: b.id,
+                              profile_id: b.profile_id || "",
+                              company_name: b.company_name || "",
+                              registration_number: b.registration_number || "",
+                              tax_id: b.tax_id || "",
+                              address: b.address || "",
+                              verification_status: b.verification_status || "approved",
+                              status: b.status || "active",
+                              role: b.profile?.role || "business",
+                            });
+                            setEditBusinessModalOpen(true);
+                          }}>
+                            <FileText className="mr-2 h-3.5 w-3.5 text-blue-500" />
+                            Edit Details & Role
+                          </DropdownMenuItem>
                           {b.verification_status === "pending" && (
                             <>
                               <DropdownMenuItem onClick={() => approveMutation.mutate(b.id)}>
@@ -291,6 +367,75 @@ export function BusinessManagement() {
             </Button>
             <Button variant="destructive" size="sm" onClick={() => rejectMutation.mutate()} disabled={!rejectionReason}>
               Confirm Rejection
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Business Dialog */}
+      <Dialog open={editBusinessModalOpen} onOpenChange={setEditBusinessModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Business Details & Role</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2 text-xs">
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Company Name</label>
+              <Input
+                placeholder="Company Name"
+                value={editBusinessData.company_name}
+                onChange={(e) => setEditBusinessData({ ...editBusinessData, company_name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Registration Number</label>
+              <Input
+                placeholder="Registration Number"
+                value={editBusinessData.registration_number}
+                onChange={(e) => setEditBusinessData({ ...editBusinessData, registration_number: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Tax ID</label>
+              <Input
+                placeholder="Tax ID"
+                value={editBusinessData.tax_id}
+                onChange={(e) => setEditBusinessData({ ...editBusinessData, tax_id: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Verification Status</label>
+              <Select value={editBusinessData.verification_status} onValueChange={(val) => setEditBusinessData({ ...editBusinessData, verification_status: val })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="approved">Approved</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Account Status</label>
+              <Select value={editBusinessData.status} onValueChange={(val) => setEditBusinessData({ ...editBusinessData, status: val })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="suspended">Suspended</SelectItem>
+                  <SelectItem value="rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setEditBusinessModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={() => updateBusinessMutation.mutate()} disabled={updateBusinessMutation.isPending}>
+              {updateBusinessMutation.isPending ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>
         </DialogContent>

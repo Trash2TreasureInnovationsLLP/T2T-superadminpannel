@@ -64,13 +64,11 @@ export function UserManagement() {
       const supabase = createClient();
       let query = supabase
         .from("profiles")
-        .select("*, city:cities(name), state:states(name)", { count: "exact" });
+        .select("*, city:cities(name), state:states(name)", { count: "exact" })
+        .eq("role", "user");
 
       if (search) {
         query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%`);
-      }
-      if (roleFilter !== "all") {
-        query = query.eq("role", roleFilter);
       }
       if (statusFilter !== "all") {
         query = query.eq("status", statusFilter);
@@ -252,18 +250,9 @@ export function UserManagement() {
             />
           </div>
 
-          <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-[140px] h-9 text-xs">
-              <SelectValue placeholder="Role" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="super_admin">Super Admin</SelectItem>
-              <SelectItem value="regional_admin">Regional Admin</SelectItem>
-              <SelectItem value="business_admin">Business Admin</SelectItem>
-              <SelectItem value="user">User</SelectItem>
-            </SelectContent>
-          </Select>
+          <Badge variant="outline" className="h-9 px-3 text-xs border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-mono">
+            Role: User
+          </Badge>
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[140px] h-9 text-xs">
@@ -291,7 +280,6 @@ export function UserManagement() {
             <TableHeader>
               <TableRow>
                 <TableHead>User / Email</TableHead>
-                <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead>Registered</TableHead>
@@ -318,11 +306,6 @@ export function UserManagement() {
                         <span className="font-semibold text-zinc-900 dark:text-zinc-100">{u.full_name || "N/A"}</span>
                         <span className="text-zinc-500 font-mono text-[11px]">{u.email}</span>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="capitalize text-[10px] font-mono">
-                        {u.role}
-                      </Badge>
                     </TableCell>
                     <TableCell>
                       <Badge
@@ -360,14 +343,6 @@ export function UserManagement() {
                           <DropdownMenuItem onClick={() => handleImpersonate(u)}>
                             <UserCheck className="mr-2 h-3.5 w-3.5 text-amber-500" />
                             Login As User
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => {
-                            setSelectedUser(u);
-                            setSelectedRole(u.role);
-                            setEditRoleModalOpen(true);
-                          }}>
-                            <Shield className="mr-2 h-3.5 w-3.5 text-blue-500" />
-                            Edit Role
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           {u.status === "active" ? (

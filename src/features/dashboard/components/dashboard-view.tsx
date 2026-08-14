@@ -118,7 +118,7 @@ export function DashboardView() {
         { data: recentActivities },
       ] = await Promise.all([
         supabase.from("organizations").select("*", { count: "exact", head: true }),
-        supabase.from("users").select("*", { count: "exact", head: true }),
+        supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "user"),
         supabase.from("businesses").select("*", { count: "exact", head: true }),
         supabase.from("admins").select("*", { count: "exact", head: true }),
         supabase.from("collectors").select("*", { count: "exact", head: true }),
@@ -127,7 +127,7 @@ export function DashboardView() {
         supabase.from("waste_uploads").select("weight_kg, category_id, created_at, category:waste_categories(name)"),
         supabase.from("transactions").select("amount, created_at"),
         supabase.from("storage_metrics").select("total_size_bytes, file_count"),
-        supabase.from("profiles").select("id, full_name, email, role, created_at").order("created_at", { ascending: false }).limit(5),
+        supabase.from("profiles").select("id, full_name, email, role, created_at").eq("role", "user").order("created_at", { ascending: false }).limit(5),
         supabase.from("audit_logs").select("id, action, target_entity, created_at").order("created_at", { ascending: false }).limit(5),
       ]);
 
@@ -497,16 +497,11 @@ export function DashboardView() {
           {stats?.recentProfiles && stats.recentProfiles.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
               {stats.recentProfiles.map((profile: any) => (
-                <div key={profile.id} className="flex flex-col gap-2 p-3 rounded-xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/50 hover:border-indigo-500/30 transition-colors">
-                  <div className="flex justify-between items-start">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold text-xs shrink-0">
-                      {profile.full_name?.substring(0, 2).toUpperCase() || "U"}
-                    </div>
-                    <Badge variant="outline" className="capitalize text-[9px] font-mono border-zinc-200 dark:border-zinc-800">
-                      {profile.role}
-                    </Badge>
+                <div key={profile.id} className="flex items-center gap-3 p-3 rounded-xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/50 hover:border-indigo-500/30 transition-colors">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold text-xs shrink-0">
+                    {profile.full_name?.substring(0, 2).toUpperCase() || "U"}
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <a href={`/users/${profile.id}`} className="font-semibold text-sm text-zinc-900 dark:text-zinc-50 hover:text-indigo-500 transition-colors block truncate">
                       {profile.full_name || "Unknown"}
                     </a>

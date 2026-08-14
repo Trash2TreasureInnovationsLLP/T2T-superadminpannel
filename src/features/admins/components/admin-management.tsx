@@ -29,12 +29,24 @@ import { formatDate } from "@/lib/utils";
 export function AdminManagement() {
   const [search, setSearch] = useState("");
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [editAdminModalOpen, setEditAdminModalOpen] = useState(false);
+  const [selectedAdmin, setSelectedAdmin] = useState<any>(null);
   const [formData, setFormData] = useState({
     email: "",
     full_name: "",
     admin_type: "regional_admin",
     state_id: "",
     city_id: "",
+  });
+  const [editFormData, setEditFormData] = useState({
+    id: "",
+    profile_id: "",
+    full_name: "",
+    email: "",
+    admin_type: "regional_admin",
+    state_id: "",
+    city_id: "",
+    status: "active",
   });
 
   const queryClient = useQueryClient();
@@ -109,6 +121,70 @@ export function AdminManagement() {
     },
   });
 
+  // Update Admin Mutation
+  const updateAdminMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedAdmin) return;
+      const supabase = createClient();
+
+      if (editFormData.profile_id) {
+        const { error: pErr } = await supabase
+          .from("profiles")
+          .update({
+            full_name: editFormData.full_name,
+            email: editFormData.email,
+            role: editFormData.admin_type as any,
+            status: editFormData.status as any,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", editFormData.profile_id);
+        if (pErr) throw pErr;
+      }
+
+      const { error: aErr } = await supabase
+        .from("admins")
+        .update({
+          admin_type: editFormData.admin_type as any,
+          assigned_state_id: editFormData.state_id || null,
+          assigned_city_id: editFormData.city_id || null,
+          status: editFormData.status as any,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", editFormData.id);
+
+      if (aErr) throw aErr;
+
+      await logAudit({
+        action: "UPDATE_ADMINISTRATOR",
+        target_entity: "admins",
+        target_id: editFormData.id,
+        payload: editFormData,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admins-list"] });
+      setEditAdminModalOpen(false);
+      setSelectedAdmin(null);
+    },
+  });
+
+  // Delete Admin Mutation
+  const deleteAdminMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const supabase = createClient();
+      const { error } = await supabase.from("admins").delete().eq("id", id);
+      if (error) throw error;
+      await logAudit({
+        action: "DELETE_ADMINISTRATOR",
+        target_entity: "admins",
+        target_id: id,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admins-list"] });
+    },
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -177,9 +253,38 @@ export function AdminManagement() {
                       {formatDate(adm.created_at)}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" className="h-7 w-7">
-                        <MoreVertical className="h-4 w-4 text-zinc-500" />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-7 w-7">
+                            <MoreVertical className="h-4 w-4 text-zinc-500" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48">
+                          <DropdownMenuLabel>Admin Actions</DropdownMenuLabel>
+                          <DropdownMenuItem onClick={() => {
+                            setSelectedAdmin(adm);
+                            setEditFormData({
+                              id: adm.id,
+                              profile_id: adm.profile_id || adm.profile?.id || "",
+                              full_name: adm.profile?.full_name || "",
+                              email: adm.profile?.email || "",
+                              admin_type: adm.admin_type || "regional_admin",
+                              state_id: adm.assigned_state_id || "",
+                              city_id: adm.assigned_city_id || "",
+                              status: adm.status || "active",
+                            });
+                            setEditAdminModalOpen(true);
+                          }}>
+                            <UserCheck className="mr-2 h-3.5 w-3.5 text-blue-500" />
+                            Edit Details & Role
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => deleteAdminMutation.mutate(adm.id)} className="text-red-600">
+                            <Trash2 className="mr-2 h-3.5 w-3.5" />
+                            Remove Admin
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))
@@ -253,6 +358,82 @@ export function AdminManagement() {
             </Button>
             <Button size="sm" onClick={() => createAdminMutation.mutate()} disabled={createAdminMutation.isPending}>
               {createAdminMutation.isPending ? "Provisioning..." : "Provision Admin"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Admin Dialog */}
+      <Dialog open={editAdminModalOpen} onOpenChange={setEditAdminModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Administrator Details & Role</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2 text-xs">
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Full Name</label>
+              <Input
+                placeholder="Full Name"
+                value={editFormData.full_name}
+                onChange={(e) => setEditFormData({ ...editFormData, full_name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Email Address</label>
+              <Input
+                type="email"
+                placeholder="Email Address"
+                value={editFormData.email}
+                onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Admin Role / Type</label>
+              <Select value={editFormData.admin_type} onValueChange={(val) => setEditFormData({ ...editFormData, admin_type: val })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="regional_admin">Regional Admin</SelectItem>
+                  <SelectItem value="super_admin">Super Admin</SelectItem>
+                  <SelectItem value="moderator">Moderator</SelectItem>
+                  <SelectItem value="support">Support Admin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Account Status</label>
+              <Select value={editFormData.status} onValueChange={(val) => setEditFormData({ ...editFormData, status: val })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="suspended">Suspended</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <label className="font-medium text-zinc-700 dark:text-zinc-300">Assigned State</label>
+              <Select value={editFormData.state_id} onValueChange={(val) => setEditFormData({ ...editFormData, state_id: val })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select State (Optional)" />
+                </SelectTrigger>
+                <SelectContent>
+                  {locations?.states.map((st: any) => (
+                    <SelectItem key={st.id} value={st.id}>{st.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setEditAdminModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={() => updateAdminMutation.mutate()} disabled={updateAdminMutation.isPending}>
+              {updateAdminMutation.isPending ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>
         </DialogContent>
