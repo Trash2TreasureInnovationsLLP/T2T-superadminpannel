@@ -23,12 +23,12 @@ export default function ForgotPasswordPage() {
     try {
       const supabase = createClient();
       
-      // Determine origin for redirect URL back to reset password page
-      const redirectUrl = typeof window !== "undefined"
+      // Explicitly direct recovery link to Super Admin portal domain
+      const redirectUrl = typeof window !== "undefined" && window.location.origin && !window.location.origin.includes("localhost")
         ? `${window.location.origin}/reset-password`
-        : undefined;
+        : "https://t2tsuperadmin.trash2treasure.co.in/reset-password";
 
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: redirectUrl,
       });
 
